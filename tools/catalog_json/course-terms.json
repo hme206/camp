@@ -1,0 +1,20 @@
+{
+  "_readme": "Courses that are NOT offered every term. Keys are course codes exactly as in the catalog. typically_offered is a list of Fall, Spring, Summer. note is shown to the assistant. Keys starting with an underscore are not sent to the assistant, except _general_note.",
+  "_general_note": "Offering terms are only restricted for the courses listed in term_notes. All other courses, including the other courses in sequences, are offered out of sequence, but often with only one section per term, so students should register early and confirm the section in Class Search.",
+  "MTH 161": {
+    "typically_offered": ["Fall"],
+    "note": "Fall only. Starts the MTH 161 to MTH 162 sequence; missing the Fall start delays MTH 162 and the courses after it by a year."
+  },
+  "MTH 162": {
+    "typically_offered": ["Spring"],
+    "note": "Spring only. Requires MTH 161 first, which is Fall only."
+  },
+  "MTH 263": {
+    "typically_offered": ["Fall"],
+    "note": "Fall only. Starts the MTH 263 to MTH 264 calculus sequence; missing the Fall start delays MTH 264 by a year."
+  },
+  "MTH 264": {
+    "typically_offered": ["Spring"],
+    "note": "Spring only. Requires MTH 263 first, which is Fall only."
+  }
+}
