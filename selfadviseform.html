@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camp Community College – Course Enrollment Request</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="forms.css">
+<style>
+  .course-table-section { margin-bottom: .75rem; }
+  .course-table-section table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+    font-size: .82rem;
+    table-layout: fixed;
+  }
+  .course-table-section thead th {
+    background: var(--navy);
+    color: #ffffff;
+    padding: .45rem .4rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: .78rem;
+    border: 1px solid var(--navy);
+  }
+  .course-table-section tbody td {
+    padding: .3rem .35rem;
+    border: 1px solid #c8d4e2;
+    vertical-align: middle;
+    height: 1.7rem;
+  }
+  .course-table-section .total-row td {
+    background: var(--light);
+    text-align: right;
+    font-weight: 700;
+    font-size: .78rem;
+    padding: .3rem .5rem;
+    border: 1px solid #c8d4e2;
+  }
+  .ct-input, .ct-select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: .82rem;
+    color: var(--text);
+    padding: .1rem .2rem;
+  }
+  .ct-input:focus, .ct-select:focus {
+    background: var(--white);
+    outline: 2px solid var(--focus);
+    border-radius: 2px;
+  }
+  #total-credits { font-weight: 700; }
+
+  .col-code { width: 62px; }
+  .col-dept { width: 52px; }
+  .col-cno { width: 62px; }
+  .col-sect { width: 52px; }
+  .col-campus { width: 56px; }
+  .col-modality { width: 128px; }
+  .col-daytime { width: 118px; }
+  .col-credits { width: 56px; }
+
+  .notice-box {
+    border: 1.5px solid var(--navy);
+    border-radius: 3px;
+    padding: .55rem .85rem;
+    margin-bottom: .85rem;
+    font-family: var(--font-ui);
+    font-size: .82rem;
+    color: var(--text);
+  }
+  .btn-print { color: #ffffff; }
+  .btn-reset { color: #000000; border: 2px solid #000000; }
+
+  /* Signature pad */
+  .sig-pad-row { display: flex; align-items: flex-start; gap: .75rem; margin-bottom: .6rem; }
+  .sig-pad-row label.sig-label {
+    font-family: var(--font-ui);
+    font-size: .82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: normal;
+    padding-top: .35rem;
+  }
+  .sig-pad-wrap {
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    position: relative;
+    background: var(--white);
+    touch-action: none;
+  }
+  canvas.sig-canvas { display: block; width: 100%; height: 80px; cursor: crosshair; border-radius: 3px; }
+  .sig-placeholder {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: #b7b7b7; font-size: .82rem; font-family: var(--font-ui);
+    pointer-events: none;
+  }
+  .sig-pad-controls { margin-top: .3rem; }
+  .sig-pad-controls button {
+    font-family: var(--font-ui);
+    font-size: .68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .04em;
+    padding: .25rem .55rem;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    background: var(--white);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .sig-pad-controls button:hover { background: var(--light); }
+  img.sig-image { display: block; width: 100%; max-height: 80px; border-bottom: 1.5px solid #000; }
+
+  .advisor-line {
+    display: flex; align-items: flex-end; gap: .5rem; margin-top: .6rem;
+  }
+  .advisor-line label {
+    font-family: var(--font-ui); font-size: .82rem; font-weight: 700;
+    white-space: nowrap; text-transform: none; letter-spacing: normal; margin-bottom: 0;
+  }
+  .advisor-line input {
+    flex: 1; border: none; border-bottom: 1.5px solid #000; background: transparent;
+    font-family: var(--font-body); font-size: .9rem; padding: .1rem .2rem; color: var(--text);
+  }
+  .advisor-line input:focus { outline: 2px solid var(--focus); border-radius: 2px 2px 0 0; }
+
+  @media print {
+    @page { size: letter; margin: 0.3in; }
+    nav, .no-print { display: none !important; }
+    body { margin: 0; padding: 0; }
+    html, body { height: auto !important; overflow: visible !important; font-size: 12px; }
+    .ct-select { appearance: none; -webkit-appearance: none; border: none; }
+    .sig-pad-controls { display: none !important; }
+    .sig-pad-wrap { border: none; }
+    .course-table-section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+
+<body>
+<div class="form-wrapper">
+
+  <header>
+    <img src="images/CampLogo.jpg" alt="Paul D. Camp Community College Logo">
+    <h1>Course Enrollment Request</h1>
+    <button class="btn-reset no-print" type="button" onclick="resetForm()" aria-label="Reset all form fields">↺ Reset Form</button>
+  </header>
+
+  <nav aria-label="Site navigation">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="forms.html">Forms</a></li>
+      <li><a href="maps.html">Program Maps</a></li>
+    </ul>
+  </nav>
+
+  <main class="form-body" id="main-form">
+
+    <div class="instructions no-print" role="note">
+      Choose one semester, enter your information, then list the courses you want to take and how you want to take each one.
+      When complete, click <strong>Print to PDF</strong>, save the file, and send it to your advisor.
+      This is a request, not an enrollment. Your advisor will confirm availability and register you.
+      <p class="req-note"><abbr title="Required">*</abbr> Indicates a required field.</p>
+    </div>
+
+    <fieldset>
+      <legend>Semester</legend>
+      <div class="field-row cols-2">
+        <div>
+          <label for="semester">Semester <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+          <select id="semester" name="semester" aria-required="true">
+            <option value="">Select a semester</option>
+            <option>Fall</option>
+            <option>Spring</option>
+            <option>Summer</option>
+          </select>
+        </div>
+        <div>
+          <label for="year">Year <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+          <select id="year" name="year" aria-required="true"></select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Student Information</legend>
+      <div class="field-row cols-2">
+        <div>
+          <label for="last-name">Last Name <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+          <input type="text" id="last-name" name="last_name" autocomplete="family-name" aria-required="true">
+        </div>
+        <div>
+          <label for="first-name">First Name <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+          <input type="text" id="first-name" name="first_name" autocomplete="given-name" aria-required="true">
+        </div>
+      </div>
+      <div class="field-row cols-3">
+        <div>
+          <label for="empl-id">Empl. I.D. <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+          <input type="text" id="empl-id" name="empl_id" maxlength="7" autocomplete="off" aria-required="true" placeholder="1234567">
+        </div>
+        <div>
+          <label for="curriculum-plan">Curriculum Plan</label>
+          <input type="text" id="curriculum-plan" name="curriculum_plan" placeholder="AS-Science">
+        </div>
+        <div>
+          <label for="req-date">Date <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+          <input type="date" id="req-date" name="req_date" aria-required="true">
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="course-table-section">
+      <table>
+        <colgroup>
+          <col class="col-code"><col class="col-dept"><col class="col-cno"><col class="col-sect">
+          <col class="col-campus"><col class="col-modality"><col class="col-daytime"><col class="col-credits">
+        </colgroup>
+        <caption style="font-family:var(--font-ui);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#000;text-align:left;padding:.4rem 0 .3rem;">
+          Requested Courses
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Course Code</th>
+            <th scope="col">Dept.</th>
+            <th scope="col">Course No.</th>
+            <th scope="col">Section</th>
+            <th scope="col">Campus</th>
+            <th scope="col">Modality</th>
+            <th scope="col">Day / Time</th>
+            <th scope="col">Credits</th>
+          </tr>
+        </thead>
+        <tbody id="courseRows"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="7">Total Credits</td>
+            <td><input class="ct-input" type="text" id="total-credits" aria-label="Total credits" readonly></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <fieldset>
+      <legend>Notes for Advisor</legend>
+      <div class="field-row cols-1">
+        <div>
+          <label for="notes">Anything your advisor should know (optional)</label>
+          <textarea id="notes" name="notes"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Signatures</legend>
+      <div class="sig-pad-row">
+        <label class="sig-label" for="student-sig-canvas">Student's Signature:</label>
+        <div style="flex:1;">
+          <div class="sig-pad-wrap">
+            <canvas class="sig-canvas" id="student-sig-canvas" data-sig-id="student"></canvas>
+            <span class="sig-placeholder">Sign here</span>
+          </div>
+          <div class="sig-pad-controls">
+            <button type="button" data-action="clear" data-target="student">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="advisor-line">
+        <label for="advisor-sig">Advisor Approval:</label>
+        <input type="text" id="advisor-sig" name="advisor_sig">
+        <label for="advisor-date">Date:</label>
+        <input type="date" id="advisor-date" name="advisor_date" style="max-width:11rem;">
+      </div>
+    </fieldset>
+
+  </main>
+
+  <div class="save-btn-row no-print">
+    <p id="printStatus" role="status" aria-live="polite" class="btn-hint">&nbsp;</p>
+    <button class="btn-print" type="button" onclick="handlePrint()">Print to PDF</button>
+    <p class="btn-hint">When the print dialog opens, choose <strong>Save as PDF</strong> as the destination.</p>
+  </div>
+
+</div>
+
+<script>
+/* ── Edit these lists to match your college's options ── */
+var MODALITIES = ['In-person', 'Online (anytime)', 'Online (scheduled)', 'Hybrid'];
+var ROW_COUNT = 6;
+
+/* Year dropdown: current year and the next two */
+(function () {
+  var y = new Date().getFullYear();
+  var sel = document.getElementById('year');
+  sel.innerHTML = '<option value="">Select a year</option>';
+  for (var i = 0; i < 3; i++) {
+    var o = document.createElement('option');
+    o.textContent = y + i;
+    sel.appendChild(o);
+  }
+})();
+
+/* Build course rows */
+(function () {
+  var tbody = document.getElementById('courseRows');
+  var modOpts = '<option value="">Select</option>' +
+    MODALITIES.map(function (m) { return '<option>' + m + '</option>'; }).join('');
+  for (var n = 1; n <= ROW_COUNT; n++) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input class="ct-input" type="text" aria-label="Row ' + n + ' course code" name="code_' + n + '"' + (n === 1 ? ' placeholder="35624"' : '') + '></td>' +
+      '<td><input class="ct-input" type="text" aria-label="Row ' + n + ' department" name="dept_' + n + '"' + (n === 1 ? ' placeholder="ENG"' : '') + '></td>' +
+      '<td><input class="ct-input" type="text" aria-label="Row ' + n + ' course number" name="cno_' + n + '"' + (n === 1 ? ' placeholder="101"' : '') + '></td>' +
+      '<td><input class="ct-input" type="text" aria-label="Row ' + n + ' section" name="sect_' + n + '"' + (n === 1 ? ' placeholder="01"' : '') + '></td>' +
+      '<td><input class="ct-input" type="text" aria-label="Row ' + n + ' campus" name="campus_' + n + '"' + (n === 1 ? ' placeholder="A"' : '') + '></td>' +
+      '<td><select class="ct-select" aria-label="Row ' + n + ' modality" name="modality_' + n + '">' + modOpts + '</select></td>' +
+      '<td><input class="ct-input" type="text" aria-label="Row ' + n + ' day and time" name="daytime_' + n + '"' + (n === 1 ? ' placeholder="MW 9:00-9:50"' : '') + '></td>' +
+      '<td><input class="ct-input credit-input" type="text" inputmode="decimal" aria-label="Row ' + n + ' credits" name="credits_' + n + '"' + (n === 1 ? ' placeholder="3"' : '') + '></td>';
+    tbody.appendChild(tr);
+  }
+  tbody.addEventListener('input', function (e) {
+    if (e.target.classList.contains('credit-input')) updateTotal();
+  });
+})();
+
+function updateTotal() {
+  var sum = 0, any = false;
+  document.querySelectorAll('.credit-input').forEach(function (el) {
+    var v = parseFloat(el.value);
+    if (!isNaN(v)) { sum += v; any = true; }
+  });
+  document.getElementById('total-credits').value = any ? String(Math.round(sum * 100) / 100) : '';
+}
+
+function resetForm() {
+  if (!confirm('Clear all fields and start over?')) return;
+  document.querySelectorAll('input[type="text"], input[type="date"], textarea')
+    .forEach(function (el) { el.value = ''; });
+  document.querySelectorAll('select').forEach(function (el) { el.selectedIndex = 0; });
+  Object.values(window.sigPads || {}).forEach(function (pad) { pad.clear(); });
+}
+
+/* ── Signature pad ── */
+class SignaturePad {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.wrap = canvas.closest('.sig-pad-wrap');
+    this.placeholder = this.wrap.querySelector('.sig-placeholder');
+    this.strokes = [];
+    this.currentStroke = [];
+    this.drawing = false;
+    this.resize = this.resize.bind(this);
+    this.start = this.start.bind(this);
+    this.move = this.move.bind(this);
+    this.end = this.end.bind(this);
+    window.addEventListener('resize', this.resize);
+    canvas.addEventListener('mousedown', this.start);
+    canvas.addEventListener('mousemove', this.move);
+    window.addEventListener('mouseup', this.end);
+    canvas.addEventListener('touchstart', this.start, { passive: false });
+    canvas.addEventListener('touchmove', this.move, { passive: false });
+    canvas.addEventListener('touchend', this.end);
+    this.resize();
+  }
+  resize() {
+    const ratio = window.devicePixelRatio || 1;
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width === 0) return;
+    this.canvas.width = rect.width * ratio;
+    this.canvas.height = rect.height * ratio;
+    this.ctx.scale(ratio, ratio);
+    this.ctx.lineWidth = 2.2;
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
+    this.ctx.strokeStyle = '#111';
+    this.redraw();
+  }
+  getPos(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x: p.clientX - rect.left, y: p.clientY - rect.top };
+  }
+  start(e) { e.preventDefault(); this.drawing = true; this.placeholder.style.display = 'none'; this.currentStroke = [this.getPos(e)]; }
+  move(e) { if (!this.drawing) return; e.preventDefault(); this.currentStroke.push(this.getPos(e)); this.redraw(); }
+  end() {
+    if (!this.drawing) return;
+    this.drawing = false;
+    if (this.currentStroke.length > 1) this.strokes.push(this.currentStroke);
+    this.currentStroke = [];
+  }
+  redraw() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.ctx.clearRect(0, 0, rect.width, rect.height);
+    const all = this.currentStroke.length ? [...this.strokes, this.currentStroke] : this.strokes;
+    for (const stroke of all) {
+      if (stroke.length < 2) continue;
+      this.ctx.beginPath();
+      this.ctx.moveTo(stroke[0].x, stroke[0].y);
+      for (let i = 1; i < stroke.length; i++) this.ctx.lineTo(stroke[i].x, stroke[i].y);
+      this.ctx.stroke();
+    }
+  }
+  clear() { this.strokes = []; this.currentStroke = []; this.placeholder.style.display = 'block'; this.redraw(); }
+  isEmpty() { return this.strokes.length === 0; }
+  toDataURL() { return this.canvas.toDataURL('image/png'); }
+}
+
+window.sigPads = {};
+document.querySelectorAll('.sig-canvas').forEach(function (canvas) {
+  window.sigPads[canvas.dataset.sigId] = new SignaturePad(canvas);
+});
+document.querySelectorAll('[data-action="clear"]').forEach(function (btn) {
+  btn.addEventListener('click', function () { window.sigPads[btn.dataset.target].clear(); });
+});
+
+/* ── Print to PDF (checks required fields, bakes signature to an image) ── */
+function handlePrint() {
+  var status = document.getElementById('printStatus');
+  var missing = [];
+  if (!document.getElementById('semester').value) missing.push('semester');
+  if (!document.getElementById('year').value) missing.push('year');
+  if (!document.getElementById('last-name').value.trim()) missing.push('last name');
+  if (!document.getElementById('first-name').value.trim()) missing.push('first name');
+  if (!document.getElementById('empl-id').value.trim()) missing.push('Empl. I.D.');
+  if (!document.getElementById('req-date').value) missing.push('date');
+  if (missing.length) {
+    status.textContent = 'Please complete: ' + missing.join(', ') + '.';
+    status.style.color = '#c0392b';
+    status.style.fontWeight = '700';
+    return;
+  }
+  status.innerHTML = '&nbsp;';
+
+  var swaps = [], loads = [];
+  document.querySelectorAll('.sig-canvas').forEach(function (canvas) {
+    var img = document.createElement('img');
+    img.className = 'sig-image';
+    loads.push(new Promise(function (resolve) { img.onload = resolve; }));
+    img.src = window.sigPads[canvas.dataset.sigId].toDataURL();
+    canvas.style.display = 'none';
+    canvas.insertAdjacentElement('afterend', img);
+    swaps.push({ canvas: canvas, img: img });
+  });
+  Promise.all(loads).then(function () {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        window.print();
+        swaps.forEach(function (s) { s.img.remove(); s.canvas.style.display = ''; });
+      });
+    });
+  });
+}
+</script>
+</body>
+</html>
