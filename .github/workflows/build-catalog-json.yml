@@ -1,0 +1,50 @@
+name: Build catalog JSON for the course assistant
+
+# Rebuilds downloads/catalog.json whenever the catalog pages change.
+# The course selection assistant reads that file (set COURSES_URL in the Worker to
+# https://raw.githubusercontent.com/hme206/camp/main/downloads/catalog.json).
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - 'downloads/**'      # this workflow's own output must not trigger another build
+      - '**.md'
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write            # needed to save the built file back into the repo
+
+concurrency:
+  group: build-catalog-json
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install tools
+        run: pip install -r tools/catalog_json/requirements.txt
+
+      - name: Build catalog.json
+        # Remove --lean to include program purpose/admission text and the gen-ed table (larger file).
+        run: python tools/catalog_json/build_catalog_json.py --lean
+
+      - name: Save to the site
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/catalog.json
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "Rebuild catalog JSON for the course assistant"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
