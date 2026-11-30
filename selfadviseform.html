@@ -337,6 +337,51 @@ function updateTotal() {
   document.getElementById('total-credits').value = any ? String(Math.round(sum * 100) / 100) : '';
 }
 
+/* Prefill from the advising chat (semester, courses, modality). Personal info is never passed along. */
+(function () {
+  var raw;
+  try { raw = localStorage.getItem('advisingPlan'); } catch (e) { return; }
+  if (!raw) return;
+  var plan;
+  try { plan = JSON.parse(raw); } catch (e) { return; }
+  try { localStorage.removeItem('advisingPlan'); } catch (e) {}
+
+  function setSelect(id, value) {
+    if (!value) return;
+    var sel = document.getElementById(id);
+    var found = Array.prototype.some.call(sel.options, function (o) {
+      if (o.textContent === String(value)) { sel.value = o.value || o.textContent; return true; }
+      return false;
+    });
+    if (!found) {
+      var o = document.createElement('option');
+      o.textContent = value;
+      sel.appendChild(o);
+      sel.value = value;
+    }
+  }
+  setSelect('semester', plan.semester);
+  setSelect('year', plan.year);
+
+  (plan.courses || []).slice(0, ROW_COUNT).forEach(function (c, i) {
+    var n = i + 1;
+    function f(name) { return document.querySelector('[name="' + name + '_' + n + '"]'); }
+    f('dept').value = c.dept || '';
+    f('cno').value = c.cno || '';
+    f('credits').value = c.credits || '';
+    var mod = f('modality');
+    if (c.modality && MODALITIES.indexOf(c.modality) !== -1) mod.value = c.modality;
+  });
+  updateTotal();
+
+  var note = document.createElement('div');
+  note.className = 'notice-box no-print';
+  note.setAttribute('role', 'status');
+  note.textContent = 'Your plan from the course assistant has been filled in. Add your section, campus, and day/time from Class Search, then complete your information.';
+  var main = document.getElementById('main-form');
+  main.insertBefore(note, main.firstChild);
+})();
+
 function resetForm() {
   if (!confirm('Clear all fields and start over?')) return;
   document.querySelectorAll('input[type="text"], input[type="date"], textarea')
