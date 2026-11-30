@@ -72,7 +72,9 @@
     font-size: .82rem;
     color: var(--text);
   }
-  .btn-print { color: #ffffff; }
+  .btn-print { color: #ffffff; background: #1a5c14; }
+  .btn-print:hover { background: #0f3b0b; }
+  :focus-visible { outline: 3px solid #0b3d91; outline-offset: 2px; }
   .btn-reset { color: #000000; border: 2px solid #000000; }
 
   /* Signature pad */
@@ -259,15 +261,16 @@
     <fieldset>
       <legend>Signatures</legend>
       <div class="sig-pad-row">
-        <label class="sig-label" for="student-sig-canvas">Student's Signature:</label>
+        <label class="sig-label" for="student-sig-typed">Student's Signature (draw below, or type your full name):</label>
         <div style="flex:1;">
           <div class="sig-pad-wrap">
-            <canvas class="sig-canvas" id="student-sig-canvas" data-sig-id="student"></canvas>
+            <canvas class="sig-canvas" id="student-sig-canvas" data-sig-id="student" role="img" aria-label="Signature drawing area. Optional: you can type your name in the field below instead."></canvas>
             <span class="sig-placeholder">Sign here</span>
           </div>
           <div class="sig-pad-controls">
             <button type="button" data-action="clear" data-target="student">Clear</button>
           </div>
+          <input type="text" id="student-sig-typed" name="student_sig_typed" autocomplete="name" style="width:100%;margin-top:.4rem;">
         </div>
       </div>
       <div class="advisor-line">
@@ -280,7 +283,7 @@
 
   </main>
 
-  <div class="save-btn-row no-print">
+  <div class="save-btn-row no-print" role="region" aria-label="Print the form">
     <p id="printStatus" role="status" aria-live="polite" class="btn-hint">&nbsp;</p>
     <button class="btn-print" type="button" onclick="handlePrint()">Print to PDF</button>
     <p class="btn-hint">When the print dialog opens, choose <strong>Save as PDF</strong> as the destination.</p>
@@ -339,8 +342,13 @@ function updateTotal() {
 
 /* Prefill from the advising chat (semester, courses, modality). Personal info is never passed along. */
 (function () {
-  var raw;
-  try { raw = localStorage.getItem('advisingPlan'); } catch (e) { return; }
+  var raw = null;
+  var m = (location.hash || '').match(/[#&]plan=([^&]+)/);
+  if (m) {
+    try { raw = decodeURIComponent(m[1]); } catch (e) { raw = null; }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  if (!raw) { try { raw = localStorage.getItem('advisingPlan'); } catch (e) { raw = null; } }
   if (!raw) return;
   var plan;
   try { plan = JSON.parse(raw); } catch (e) { return; }
@@ -377,7 +385,7 @@ function updateTotal() {
   var note = document.createElement('div');
   note.className = 'notice-box no-print';
   note.setAttribute('role', 'status');
-  note.textContent = 'Your plan from the course assistant has been filled in. Add your section, campus, and day/time from Class Search, then complete your information.';
+  note.textContent = 'Your courses from the degree planner have been filled in. Add your section, campus, and day/time from Class Search, then complete your information.';
   var main = document.getElementById('main-form');
   main.insertBefore(note, main.firstChild);
 })();
