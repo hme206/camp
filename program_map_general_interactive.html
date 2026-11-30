@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>General Studies – Drag-and-Drop Planner | Paul D. Camp Community College</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="maps.css">
+  <style>
+    .page-wrapper { max-width: 1250px; }
+    .planner-bar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; background: var(--light); border: 1px solid var(--border); border-radius: 4px; padding: .75rem 1rem; margin-bottom: 1rem; font-family: var(--font-ui); font-size: .9rem; }
+    .planner-bar label { display: flex; flex-direction: column; gap: .2rem; font-weight: 700; }
+    .planner-bar select, .planner-bar input { font: inherit; font-weight: 400; padding: .35rem .5rem; border: 1.5px solid var(--border); border-radius: 3px; }
+    .planner-bar button, .cardbtn { font-family: var(--font-ui); font-weight: 700; padding: .45rem .85rem; border: none; border-radius: 3px; background: var(--navy); color: #fff; cursor: pointer; }
+    .planner-bar button.alt { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .planner-bar button.gold { background: var(--gold); }
+    .howto { font-size: .9rem; color: var(--muted); margin: 0 0 1rem; }
+    .progress { font-family: var(--font-ui); font-weight: 700; margin: 0 0 .5rem; }
+    .meter { height: 10px; background: #e3e9f0; border-radius: 5px; overflow: hidden; margin-bottom: 1rem; }
+    .meter > div { height: 100%; background: var(--navy); width: 0; transition: width .2s; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+    @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .sem { background: #f6f8fb; border: 1.5px solid var(--border); border-radius: 5px; display: flex; flex-direction: column; }
+    .sem h3 { margin: 0; padding: .5rem .7rem; background: var(--navy); color: #fff; font-family: var(--font-ui); font-size: .95rem; border-radius: 3px 3px 0 0; }
+    .sem h3 small { display: block; font-weight: 400; opacity: .85; }
+    .zone { flex: 1; min-height: 120px; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; }
+    .zone.over { background: #e4eefa; outline: 2px dashed var(--focus); outline-offset: -4px; }
+    .semtotal { padding: .45rem .7rem; border-top: 1px solid var(--border); font-family: var(--font-ui); font-weight: 700; font-size: .9rem; display: flex; justify-content: space-between; }
+    .semtotal.high { color: #8a2a1c; }
+    .card { background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--navy); border-radius: 4px; padding: .45rem .55rem; font-family: var(--font-ui); font-size: .85rem; cursor: grab; }
+    .card.slot { border-left-color: var(--gold); }
+    .card.done { opacity: .6; }
+    .card.dragging { opacity: .35; }
+    .card .row { display: flex; justify-content: space-between; gap: .4rem; font-weight: 700; }
+    .card .sub { color: var(--muted); font-size: .8rem; margin: .1rem 0 .3rem; }
+    .card input[type=text] { width: 100%; padding: .25rem .4rem; border: 1.5px solid var(--border); border-radius: 3px; font: inherit; }
+    .card select.choice { margin: 0 0 .25rem; font-size: .82rem; border: 1.5px solid var(--border); padding: .3rem; }
+    .card select { width: 100%; margin-top: .3rem; padding: .2rem; border: 1px solid var(--border); border-radius: 3px; font: inherit; font-size: .78rem; }
+    .card .tools { display: flex; gap: .6rem; align-items: center; margin-top: .3rem; font-size: .78rem; }
+    .card .tools button { background: none; border: none; color: var(--focus); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+    .card .info { margin-top: .35rem; font-size: .78rem; color: #333; border-top: 1px dashed var(--border); padding-top: .3rem; }
+    .warn { margin-top: .3rem; padding: .25rem .4rem; background: #fff3cd; border: 1px solid #e6cf7a; border-radius: 3px; font-size: .78rem; color: #5a4400; }
+    .warn.bad { background: #fbe9e7; border-color: #e3b0a8; color: #8a2a1c; }
+    .summary-warn { margin: 1rem 0; }
+    .sendbox { margin-top: 1.25rem; }
+    .notice { font-size: .85rem; color: var(--muted); }
+    @media print {
+      .planner-bar, .howto, .card select, .card .tools, .no-print { display: none !important; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .card { cursor: default; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <header>
+    <img src="images/CampLogo.jpg" alt="Paul D. Camp Community College Logo">
+    <h1>Program Maps</h1>
+  </header>
+
+  <div id="toptoc"></div>
+
+  <main class="map-main">
+
+    <div class="planner-title">
+      <h2>General Studies – General <span class="program-code">(699)</span></h2>
+      <p class="subtitle">Drag-and-Drop Degree Planner</p>
+    </div>
+
+    <details>
+      <summary>Program Information</summary>
+      <div class="program-info">
+        <p><strong>Purpose:</strong> This is a suggested semester sequence for the General Studies (699) program. Courses may be taken in any order as long as prerequisites and other requirements are met.</p>
+        <p>Students must complete all required courses with a minimum grade of C to meet program requirements.</p>
+      </div>
+    </details>
+
+    <p class="howto"><strong>How to use:</strong> Drag a course card to another semester, or use the "Move to" menu on the card. Gold cards are choices: pick the course you plan to take from the dropdown, which lists only the courses approved for that spot. Your plan saves in this browser automatically. Always confirm your plan with your advisor.</p>
+
+    <div class="planner-bar no-print">
+      <label>Starting term
+        <select id="startTerm"><option>Fall</option><option>Spring</option></select>
+      </label>
+      <label>Starting year
+        <select id="startYear"></select>
+      </label>
+      <button type="button" class="alt" id="resetBtn">Reset to suggested plan</button>
+      <button type="button" onclick="window.print()">Print Planner</button>
+    </div>
+
+    <p class="progress" id="progressText" aria-live="polite"></p>
+    <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
+
+    <div id="warnSummary" class="summary-warn" aria-live="polite"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="planner-bar sendbox no-print">
+      <label>Send which semester to the enrollment form?
+        <select id="sendSem"></select>
+      </label>
+      <button type="button" class="gold" id="sendBtn">Create enrollment request form</button>
+      <span class="notice" id="sendNote">Choices with no course typed in are skipped. You'll pick each class's modality on the form.</span>
+    </div>
+
+    <aside class="footnotes" role="complementary" aria-label="Course selection notes">
+      <div class="footnote"><span class="footnote-number">1.</span> Select Humanities courses from different categories — the two courses cannot be from the same category. Some colleges require that a literature course be taken in the first year. Please check your transferring institution's requirements.</div>
+      <div class="footnote"><span class="footnote-number">2.</span> Students and their advisors should choose the mathematics course(s) required by the institution where the student plans to transfer.</div>
+      <div class="footnote"><span class="footnote-number">3.</span> Transfer Electives must be courses that transfer to four-year institutions. Students should consult with their faculty advisor or counselor and the college or university where they plan to transfer to ensure the transferability of the course. Only TransferVA-approved courses may be selected to ensure transferability.</div>
+    </aside>
+
+
+  </main>
+</div>
+
+<script>
+(function () {
+  var CATALOG_URL = 'downloads/catalog.json';
+  var FORM_URL = 'selfadviseform.html';
+  var STORE = 'campPlanner699';
+  var TARGET = 61;
+
+  /* Suggested plan from the General Studies (699) map. fixed = named course; slot = student's choice. */
+  function defaults() {
+    var c = [];
+    function fx(code, name, cr, sem) { c.push({ id: 'f-' + code.replace(/\s/g, ''), kind: 'fixed', code: code, label: name, cr: cr, sem: sem, done: false }); }
+    function sl(id, cat, desc, cr, sem, fn, rule) { c.push({ id: id, kind: 'slot', code: '', cat: cat, label: desc, cr: cr, sem: sem, fn: fn || '', rule: rule, done: false }); }
+    fx('ENG 111', 'College Composition I', 3, 0);
+    sl('math1', 'Mathematics', 'Any UCGS Approved Mathematics Course', 3, 0, '2', 'U-math');
+    fx('ITE 152', 'Introduction to Digital and Informational Literacy', 3, 0);
+    sl('hum1', 'Humanities', 'Any UCGS Approved Humanities Elective', 3, 0, '1', 'U-hum');
+    sl('soc1', 'Social Sciences', 'Any UCGS Approved Social Sciences Course', 3, 0, '', 'U-soc');
+    fx('SDV 100', 'College Success Skills', 1, 0);
+    fx('ENG 112', 'College Composition II', 3, 1);
+    sl('his2', 'History', 'Any UCGS Approved History Elective', 3, 1, '', 'U-his');
+    sl('sci2', 'Science', 'Any UCGS Approved Science Course', 4, 1, '', 'U-sci');
+    sl('hum2', 'Humanities', 'Any UCGS Approved Humanities Elective', 3, 1, '1', 'U-hum');
+    fx('CST 100', 'Principles of Public Speaking', 3, 1);
+    sl('sci3', 'Science', 'Any TransferVA Approved Science Elective', 4, 2, '', 'T-sci');
+    sl('soc3', 'Social Science', 'Any TransferVA Approved Social Science Elective', 3, 2, '', 'T-soc');
+    sl('his3', 'History', 'Any TransferVA Approved History Elective', 3, 2, '', 'T-his');
+    sl('tr3a', 'Transfer Elective', 'TransferVA Approved Elective', 3, 2, '3', 'T-any');
+    sl('tr3b', 'Transfer Elective', 'TransferVA Approved Elective', 3, 2, '3', 'T-any');
+    sl('hlt4', 'HLT/PED', 'HLT 1XX, HLT 2XX, or PED 1XX', 2, 3, '', 'hltped');
+    sl('tr4a', 'Transfer Elective', 'TransferVA Approved Elective', 3, 3, '3', 'T-any');
+    sl('tr4b', 'Transfer Elective', 'TransferVA Approved Elective', 3, 3, '3', 'T-any');
+    sl('tr4c', 'Transfer Elective', 'TransferVA Approved Elective', 3, 3, '3', 'T-any');
+    sl('tr4d', 'Transfer Elective', 'TransferVA Approved Elective', 2, 3, '3', 'T-any');
+    return c;
+  }
+
+  var now = new Date();
+  var state = { startTerm: 'Fall', startYear: now.getFullYear(), cards: defaults() };
+  var catalog = {};      // code -> course
+  var termNotes = {};
+  var dragId = null;
+  /* Humanities subcategories (Passport Block II). Footnote 1: the two Humanities courses must come from different ones. */
+  var HUM_SUB = {};
+  ['ART 100','ART 101','ART 102','CST 130','CST 151','MUS 121','MUS 221','MUS 222','MUS 226'].forEach(function (k) { HUM_SUB[k] = 'Art'; });
+  ['HUM 201','HUM 202','HUM 210','HUM 216','HUM 220','HUM 256','HUM 259','PHI 100','PHI 111','PHI 220','REL 100','REL 230','REL 237','REL 240'].forEach(function (k) { HUM_SUB[k] = 'Humanities'; });
+  ['ENG 225','ENG 245','ENG 246','ENG 250','ENG 255','ENG 258','ENG 275'].forEach(function (k) { HUM_SUB[k] = 'Literature'; });
+  function otherHum(c) {
+    return state.cards.filter(function (o) { return o !== c && o.rule === 'U-hum' && o.code; })[0] || null;
+  }
+  var genError = false;
+  var gen = [];          // rows of acadproggencoursetable.html: {code, subj, num, title, type, cat, passport, ucgs}
+
+  /* Which table rows may fill each kind of choice (rules from the college's course applicability table) */
+  function allowed(rule) {
+    var u = rule.charAt(0) === 'U', k = rule.slice(2);
+    return gen.filter(function (r) {
+      if (rule === 'hltped') return (r.subj === 'HLT' && +r.num >= 100 && +r.num < 300) || (r.subj === 'PED' && +r.num >= 100 && +r.num < 200);
+      if (u ? r.ucgs !== 'YES' : r.type !== 'TVA') return false;
+      var natsci = r.cat === 'NS/M' || r.cat === 'NS';
+      if (k === 'math') return r.subj === 'MTH' && natsci;
+      if (k === 'sci') return r.subj !== 'MTH' && natsci;
+      if (k === 'hum') return r.cat === 'H/FA';
+      if (k === 'soc') return r.cat === 'S/B';
+      if (k === 'his') return r.cat === 'S/B' && r.subj === 'HIS';
+      return true;   // 'any' = any TransferVA course
+    });
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved && Array.isArray(saved.cards) && saved.cards.length) {
+      // keep only cards that exist in the current default set, so a map update can't corrupt saved data
+      var base = defaults(), byId = {};
+      saved.cards.forEach(function (c) { byId[c.id] = c; });
+      base.forEach(function (b) {
+        var s = byId[b.id];
+        if (s) { b.sem = Math.max(0, Math.min(3, +s.sem || 0)); b.done = !!s.done; if (b.kind === 'slot') b.code = String(s.code || '').slice(0, 20); }
+      });
+      state.cards = base;
+      if (saved.startTerm === 'Spring') state.startTerm = 'Spring';
+      if (saved.startYear) state.startYear = +saved.startYear;
+    }
+  } catch (e) {}
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function norm(s) { return String(s || '').toUpperCase().replace(/\s+/g, ' ').trim().replace(/^([A-Z]{2,4})(\d{3})/, '$1 $2'); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function semTerm(i) {                       // [term, year] for semester index i
+    var fall = state.startTerm === 'Fall';
+    var term = ((i % 2 === 0) === fall) ? 'Fall' : 'Spring';
+    var year = state.startYear + (fall ? Math.floor((i + 1) / 2) : Math.floor(i / 2));
+    return [term, year];
+  }
+  var NAMES = ['First', 'Second', 'Third', 'Fourth'];
+  function semLabel(i) { var t = semTerm(i); return t[0] + ' ' + t[1]; }
+
+  function courseCode(c) { return c.kind === 'fixed' ? c.code : norm(c.code); }
+
+  function warningsFor(c) {
+    var out = [], code = courseCode(c);
+    if (!code) return out;
+    var info = catalog[code];
+    if (c.kind === 'slot' && gen.length && c.rule && !allowed(c.rule).some(function (r) { return r.code === code; })) {
+      out.push({ bad: true, t: code + ' is not on the approved list for this choice (' + c.label + '). Pick a course from the list.' });
+    }
+    if (c.kind === 'slot' && info && /^\d+(\.\d+)?\s*credits?$/i.test(info.credits || '') && parseFloat(info.credits) !== c.cr) {
+      out.push({ bad: false, t: code + ' is ' + info.credits + ', but this spot in the map expects ' + c.cr + '. Check with your advisor how it counts.' });
+    }
+    if (c.kind === 'slot' && c.rule === 'U-hum') {
+      var oh = otherHum(c);
+      if (oh && HUM_SUB[code] && HUM_SUB[code] === HUM_SUB[norm(oh.code)]) {
+        out.push({ bad: true, t: 'Both Humanities choices are from ' + HUM_SUB[code] + '. They must come from different categories (Art, Humanities, Literature).' });
+      }
+    }
+    var tn = termNotes[code];
+    if (tn && tn.typically_offered && tn.typically_offered.indexOf(semTerm(c.sem)[0]) < 0) {
+      out.push({ bad: true, t: code + ' is offered ' + tn.typically_offered.join('/') + ' only, but this semester is ' + semTerm(c.sem)[0] + '. ' + (tn.note || '') });
+    }
+    if (info && info.prerequisites) {
+      var m = info.prerequisites.match(/\b[A-Z]{2,4} \d{3}\b/g) || [];
+      m.forEach(function (p) {
+        state.cards.forEach(function (o) {
+          if (o !== c && courseCode(o) === p && o.sem >= c.sem && !o.done) {
+            out.push({ bad: false, t: code + ' lists ' + p + ' as a prerequisite, but ' + p + ' is planned ' + (o.sem === c.sem ? 'in the same semester' : 'later') + '.' });
+          }
+        });
+      });
+    }
+    var dup = state.cards.filter(function (o) { return o !== c && courseCode(o) === code; });
+    if (dup.length) out.push({ bad: true, t: code + ' appears more than once in your plan. Each course can only be used once.' });
+    return out;
+  }
+
+  function render() {
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    var allWarn = [], total = 0, done = 0;
+    for (var i = 0; i < 4; i++) {
+      (function (i) {
+        var col = el('section', 'sem');
+        col.setAttribute('aria-label', NAMES[i] + ' semester');
+        var h = el('h3', null, NAMES[i] + ' Semester');
+        h.appendChild(el('small', null, semLabel(i)));
+        col.appendChild(h);
+        var zone = el('div', 'zone');
+        zone.dataset.sem = i;
+        zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('over'); });
+        zone.addEventListener('dragleave', function (e) { if (!zone.contains(e.relatedTarget)) zone.classList.remove('over'); });
+        zone.addEventListener('drop', function (e) {
+          e.preventDefault(); zone.classList.remove('over');
+          if (!dragId) return;
+          var card = state.cards.filter(function (c) { return c.id === dragId; })[0];
+          if (!card) return;
+          // insert before the card the pointer is above
+          var before = null, kids = zone.querySelectorAll('.card:not(.dragging)');
+          for (var k = 0; k < kids.length; k++) { var r = kids[k].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = kids[k].dataset.id; break; } }
+          state.cards.splice(state.cards.indexOf(card), 1);
+          card.sem = i;
+          var idx = before ? state.cards.map(function (c) { return c.id; }).indexOf(before) : state.cards.length;
+          state.cards.splice(idx, 0, card);
+          dragId = null; save(); render();
+        });
+
+        var sum = 0;
+        state.cards.filter(function (c) { return c.sem === i; }).forEach(function (c) {
+          sum += c.cr; total += c.cr; if (c.done) done += c.cr;
+          var code = courseCode(c), info = catalog[code];
+          var card = el('div', 'card ' + c.kind + (c.done ? ' done' : ''));
+          card.dataset.id = c.id; card.draggable = true;
+          card.addEventListener('dragstart', function (e) { dragId = c.id; card.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', c.id); } catch (x) {} });
+          card.addEventListener('dragend', function () { card.classList.remove('dragging'); });
+
+          var row = el('div', 'row');
+          row.appendChild(el('span', null, c.kind === 'fixed' ? c.code : c.cat));
+          row.appendChild(el('span', null, c.cr + ' cr'));
+          card.appendChild(row);
+
+          var sub = c.kind === 'fixed' ? c.label : c.label + (c.fn ? ' (note ' + c.fn + ')' : '');
+          card.appendChild(el('div', 'sub', sub));
+
+          if (c.kind === 'slot') {
+            var sel = el('select'); sel.setAttribute('aria-label', 'Course for ' + c.cat + ' choice');
+            var opts = c.rule ? allowed(c.rule) : [];
+            var oh = c.rule === 'U-hum' ? otherHum(c) : null, blocked = oh ? HUM_SUB[norm(oh.code)] : null;
+            if (blocked) opts = opts.filter(function (r) { return HUM_SUB[r.code] !== blocked; });
+            // a course already used elsewhere in the plan can't be picked again
+            var used = {};
+            state.cards.forEach(function (o) { if (o !== c) { var k = courseCode(o); if (k) used[k] = true; } });
+            opts = opts.filter(function (r) { return !used[r.code]; });
+            var h = '<option value="">' + (gen.length ? 'Choose a course… (' + opts.length + ' options' + (blocked ? ', not ' + blocked : '') + ')' : (genError ? 'Course list unavailable (open this page from the college website)' : 'Loading courses…')) + '</option>';
+            var cur = norm(c.code), listed = false;
+            function oneOpt(r) { if (r.code === cur) listed = true; return '<option value="' + r.code + '"' + (r.code === cur ? ' selected' : '') + '>' + r.code + ' – ' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }
+            if (c.rule === 'U-hum') {
+              ['Art', 'Humanities', 'Literature'].forEach(function (g) {
+                var inG = opts.filter(function (r) { return HUM_SUB[r.code] === g; });
+                if (inG.length) h += '<optgroup label="' + g + '">' + inG.map(oneOpt).join('') + '</optgroup>';
+              });
+              opts.filter(function (r) { return !HUM_SUB[r.code]; }).forEach(function (r) { h += oneOpt(r); });
+            } else opts.forEach(function (r) { h += oneOpt(r); });
+            if (cur && !listed) h += '<option value="' + cur + '" selected>' + cur + ' (not on list)</option>';
+            sel.innerHTML = h;
+            sel.className = 'choice';
+            sel.addEventListener('change', function () { c.code = sel.value; save(); render(); });
+            card.appendChild(sel);
+            if (info) card.appendChild(el('div', 'sub', info.title));
+          }
+
+          var tools = el('div', 'tools');
+          var lab = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = c.done;
+          cb.addEventListener('change', function () { c.done = cb.checked; save(); render(); });
+          lab.appendChild(cb); lab.appendChild(document.createTextNode(' Completed'));
+          tools.appendChild(lab);
+          if (info) {
+            var ib = el('button', null, 'Details'); ib.type = 'button'; ib.setAttribute('aria-expanded', 'false');
+            ib.addEventListener('click', function () {
+              var ex = card.querySelector('.info');
+              if (ex) { ex.remove(); ib.setAttribute('aria-expanded', 'false'); return; }
+              var d = el('div', 'info');
+              d.appendChild(el('div', null, info.title + ' · ' + (info.credits || '')));
+              d.appendChild(el('div', null, info.description || ''));
+              if (info.prerequisites) d.appendChild(el('div', null, 'Prerequisite: ' + info.prerequisites));
+              if (info.corequisites) d.appendChild(el('div', null, 'Corequisite: ' + info.corequisites));
+              card.appendChild(d); ib.setAttribute('aria-expanded', 'true');
+            });
+            tools.appendChild(ib);
+          }
+          card.appendChild(tools);
+
+          var mv = el('select'); mv.setAttribute('aria-label', 'Move ' + (code || c.cat) + ' to another semester');
+          mv.innerHTML = '<option value="">Move to…</option>' + [0, 1, 2, 3].filter(function (n) { return n !== i; })
+            .map(function (n) { return '<option value="' + n + '">' + NAMES[n] + ' (' + semLabel(n) + ')</option>'; }).join('');
+          mv.addEventListener('change', function () {
+            if (mv.value === '') return;
+            c.sem = +mv.value; state.cards.splice(state.cards.indexOf(c), 1); state.cards.push(c); save(); render();
+          });
+          card.appendChild(mv);
+
+          warningsFor(c).forEach(function (w) {
+            card.appendChild(el('div', 'warn' + (w.bad ? ' bad' : ''), w.t));
+            allWarn.push(w.t);
+          });
+          zone.appendChild(card);
+        });
+        col.appendChild(zone);
+        var tot = el('div', 'semtotal' + (sum > 18 ? ' high' : ''));
+        tot.appendChild(el('span', null, 'Semester credits'));
+        tot.appendChild(el('span', null, String(sum) + (sum > 18 ? ' (over 18)' : '')));
+        col.appendChild(tot);
+        grid.appendChild(col);
+      })(i);
+    }
+
+    document.getElementById('progressText').textContent =
+      'Plan total: ' + total + ' of ' + TARGET + ' program credits · Completed: ' + done + ' credits';
+    document.getElementById('meterFill').style.width = Math.min(100, Math.round(done / TARGET * 100)) + '%';
+    var ws = document.getElementById('warnSummary');
+    ws.innerHTML = '';
+    if (total !== TARGET) ws.appendChild(el('div', 'warn bad', 'Your plan has ' + total + ' credits; this program needs ' + TARGET + '.'));
+    if (allWarn.length) ws.appendChild(el('div', 'warn', allWarn.length + ' item(s) to review — see the highlighted messages on your cards.'));
+  }
+
+  /* Controls */
+  var sy = document.getElementById('startYear');
+  for (var y = now.getFullYear() - 1; y <= now.getFullYear() + 4; y++) { var o = el('option', null, String(y)); o.value = y; sy.appendChild(o); }
+  sy.value = state.startYear; document.getElementById('startTerm').value = state.startTerm;
+  if (!sy.value) { state.startYear = now.getFullYear(); sy.value = state.startYear; }
+  document.getElementById('startTerm').addEventListener('change', function (e) { state.startTerm = e.target.value; save(); fillSend(); render(); });
+  sy.addEventListener('change', function (e) { state.startYear = +e.target.value; save(); fillSend(); render(); });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (confirm('Reset to the suggested plan? Your changes will be cleared.')) { state.cards = defaults(); save(); render(); }
+  });
+
+  var sendSel = document.getElementById('sendSem');
+  function fillSend() {
+    var cur = sendSel.value || '0'; sendSel.innerHTML = '';
+    for (var i = 0; i < 4; i++) { var o = el('option', null, NAMES[i] + ' – ' + semLabel(i)); o.value = i; sendSel.appendChild(o); }
+    sendSel.value = cur;
+  }
+  document.getElementById('sendBtn').addEventListener('click', function () {
+    var i = +sendSel.value, t = semTerm(i), courses = [], skipped = 0;
+    state.cards.filter(function (c) { return c.sem === i; }).forEach(function (c) {
+      var code = courseCode(c), m = code.match(/^([A-Z]{2,4}) (\d{3})$/);
+      if (!m) { skipped++; return; }
+      var info = catalog[code];
+      courses.push({ dept: m[1], cno: m[2], title: (info && info.title) || c.label, credits: c.cr });
+    });
+    if (!courses.length) { document.getElementById('sendNote').textContent = 'No courses with a course code in that semester yet. Type the courses you plan to take first.'; return; }
+    if (skipped && !confirm(skipped + ' choice(s) have no course typed in and will be left off the form. Continue?')) return;
+    try { localStorage.setItem('advisingPlan', JSON.stringify({ semester: t[0], year: String(t[1]), courses: courses })); } catch (e) {}
+    window.location.href = FORM_URL;
+  });
+
+  /* Catalog data (course titles, prerequisites, Fall/Spring-only notes) */
+  fetch(CATALOG_URL).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    (d.courses || []).forEach(function (c) { catalog[c.code] = c; });
+    termNotes = d.term_notes || {};
+    render();
+  }).catch(function () { /* planner still works without catalog data */ });
+
+  fetch('acadproggencoursetable.html').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    var doc = new DOMParser().parseFromString(t, 'text/html');
+    doc.querySelectorAll('tbody tr').forEach(function (tr) {
+      var td = tr.querySelectorAll('td'); if (td.length !== 7) return;
+      var v = function (i) { return td[i].textContent.replace(/\s+/g, ' ').trim(); };
+      gen.push({ code: v(0) + ' ' + v(1), subj: v(0), num: v(1), title: v(2), type: v(3), cat: v(4), passport: v(5), ucgs: v(6) });
+    });
+    render();
+  }).catch(function () { genError = true; render(); });
+
+  fetch('toptoc.html').then(function (r) { return r.text(); }).then(function (h) { document.getElementById('toptoc').innerHTML = h; });
+
+  fillSend(); render();
+})();
+</script>
+</body>
+</html>
