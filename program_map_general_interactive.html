@@ -178,7 +178,7 @@
       if (k === 'math') return r.subj === 'MTH' && natsci;
       if (k === 'sci') return r.subj !== 'MTH' && natsci;
       if (k === 'hum') return r.cat === 'H/FA';
-      if (k === 'soc') return r.cat === 'S/B';
+      if (k === 'soc') return r.cat === 'S/B' && (!u || r.subj !== 'HIS');   // UCGS: History has its own spot
       if (k === 'his') return r.cat === 'S/B' && r.subj === 'HIS';
       return true;   // 'any' = any TransferVA course
     });
