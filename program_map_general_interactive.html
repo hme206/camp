@@ -7,39 +7,44 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="maps.css">
   <style>
+    :root { --ink: #1a5c14; --gold-dark: #7a5c00; --ctl: #5b6b59; --ring: #0b3d91; --link: #0b4f9c; }
+    :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
     .page-wrapper { max-width: 1250px; }
-    .planner-bar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; background: var(--light); border: 1px solid var(--border); border-radius: 4px; padding: .75rem 1rem; margin-bottom: 1rem; font-family: var(--font-ui); font-size: .9rem; }
+    .planner-bar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; background: var(--light); border: 1px solid var(--ctl); border-radius: 4px; padding: .75rem 1rem; margin-bottom: 1rem; font-family: var(--font-ui); font-size: .9rem; }
     .planner-bar label { display: flex; flex-direction: column; gap: .2rem; font-weight: 700; }
-    .planner-bar select, .planner-bar input { font: inherit; font-weight: 400; padding: .35rem .5rem; border: 1.5px solid var(--border); border-radius: 3px; }
-    .planner-bar button, .cardbtn { font-family: var(--font-ui); font-weight: 700; padding: .45rem .85rem; border: none; border-radius: 3px; background: var(--navy); color: #fff; cursor: pointer; }
-    .planner-bar button.alt { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
-    .planner-bar button.gold { background: var(--gold); }
+    .planner-bar select, .planner-bar input { font: inherit; font-weight: 400; padding: .35rem .5rem; border: 1.5px solid var(--ctl); border-radius: 3px; }
+    .planner-bar button, .cardbtn { font-family: var(--font-ui); font-weight: 700; padding: .45rem .85rem; border: none; border-radius: 3px; background: var(--ink); color: #fff; cursor: pointer; }
+    .planner-bar button.alt { background: #fff; color: var(--ink); border: 1.5px solid var(--ctl); }
+    .planner-bar button.gold { background: var(--gold-dark); }
     .howto { font-size: .9rem; color: var(--muted); margin: 0 0 1rem; }
     .progress { font-family: var(--font-ui); font-weight: 700; margin: 0 0 .5rem; }
     .meter { height: 10px; background: #e3e9f0; border-radius: 5px; overflow: hidden; margin-bottom: 1rem; }
-    .meter > div { height: 100%; background: var(--navy); width: 0; transition: width .2s; }
+    .meter > div { height: 100%; background: var(--ink); width: 0; transition: width .2s; }
     .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
     @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-    .sem { background: #f6f8fb; border: 1.5px solid var(--border); border-radius: 5px; display: flex; flex-direction: column; }
-    .sem h3 { margin: 0; padding: .5rem .7rem; background: var(--navy); color: #fff; font-family: var(--font-ui); font-size: .95rem; border-radius: 3px 3px 0 0; }
+    .sem { background: #f6f8fb; border: 1.5px solid var(--ctl); border-radius: 5px; display: flex; flex-direction: column; }
+    .sem h3 { margin: 0; padding: .5rem .7rem; background: var(--ink); color: #fff; font-family: var(--font-ui); font-size: .95rem; border-radius: 3px 3px 0 0; }
     .sem h3 small { display: block; font-weight: 400; opacity: .85; }
+    .grid > .sem > h3 { margin: 0; width: auto; }
     .zone { flex: 1; min-height: 120px; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; }
     .zone.over { background: #e4eefa; outline: 2px dashed var(--focus); outline-offset: -4px; }
-    .semtotal { padding: .45rem .7rem; border-top: 1px solid var(--border); font-family: var(--font-ui); font-weight: 700; font-size: .9rem; display: flex; justify-content: space-between; }
+    .semtotal { padding: .45rem .7rem; border-top: 1px solid var(--ctl); font-family: var(--font-ui); font-weight: 700; font-size: .9rem; display: flex; justify-content: space-between; }
     .semtotal.high { color: #8a2a1c; }
-    .card { background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--navy); border-radius: 4px; padding: .45rem .55rem; font-family: var(--font-ui); font-size: .85rem; cursor: grab; }
-    .card.slot { border-left-color: var(--gold); }
+    .card { background: #fff; border: 1px solid var(--ctl); border-left: 6px solid var(--ink); border-radius: 4px; padding: .45rem .55rem; font-family: var(--font-ui); font-size: .85rem; cursor: grab; }
+    .card.slot { border-left-color: var(--gold-dark); border-left-style: double; border-left-width: 8px; }
+    .tag { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); margin-bottom: .1rem; }
+    .card.slot .tag { color: var(--gold-dark); }
     .card.done { opacity: .6; }
     .card.dragging { opacity: .35; }
     .card .row { display: flex; justify-content: space-between; gap: .4rem; font-weight: 700; }
     .card .sub { color: var(--muted); font-size: .8rem; margin: .1rem 0 .3rem; }
-    .card input[type=text] { width: 100%; padding: .25rem .4rem; border: 1.5px solid var(--border); border-radius: 3px; font: inherit; }
-    .card select.choice { margin: 0 0 .25rem; font-size: .82rem; border: 1.5px solid var(--border); padding: .3rem; }
-    .card select { width: 100%; margin-top: .3rem; padding: .2rem; border: 1px solid var(--border); border-radius: 3px; font: inherit; font-size: .78rem; }
+    .card input[type=text] { width: 100%; padding: .25rem .4rem; border: 1.5px solid var(--ctl); border-radius: 3px; font: inherit; }
+    .card select.choice { margin: 0 0 .25rem; font-size: .82rem; border: 1.5px solid var(--ctl); padding: .3rem; }
+    .card select { width: 100%; margin-top: .3rem; padding: .2rem; border: 1px solid var(--ctl); border-radius: 3px; font: inherit; font-size: .78rem; }
     .card .tools { display: flex; gap: .6rem; align-items: center; margin-top: .3rem; font-size: .78rem; }
-    .card .tools button { background: none; border: none; color: var(--focus); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
-    .card .info { margin-top: .35rem; font-size: .78rem; color: #333; border-top: 1px dashed var(--border); padding-top: .3rem; }
+    .card .tools button { background: none; border: none; color: var(--link); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+    .card .info { margin-top: .35rem; font-size: .78rem; color: #222; border-top: 1px dashed var(--ctl); padding-top: .3rem; }
     .warn { margin-top: .3rem; padding: .25rem .4rem; background: #fff3cd; border: 1px solid #e6cf7a; border-radius: 3px; font-size: .78rem; color: #5a4400; }
     .warn.bad { background: #fbe9e7; border-color: #e3b0a8; color: #8a2a1c; }
     .summary-warn { margin: 1rem 0; }
@@ -78,7 +83,7 @@
       </div>
     </details>
 
-    <p class="howto"><strong>How to use:</strong> Drag a course card to another semester, or use the "Move to" menu on the card. Gold cards are choices: pick the course you plan to take from the dropdown, which lists only the courses approved for that spot. Your plan saves in this browser automatically. Always confirm your plan with your advisor.</p>
+    <p class="howto"><strong>How to use:</strong> Drag a course card to another semester, or use the "Move to" menu on the card. "Your choice" cards are the ones where you pick the course you plan to take from the dropdown, which lists only the courses approved for that spot. Your plan saves in this browser automatically. Always confirm your plan with your advisor.</p>
 
     <div class="planner-bar no-print">
       <label>Starting term
@@ -91,6 +96,8 @@
       <button type="button" onclick="window.print()">Print Planner</button>
     </div>
 
+    <p class="howto" id="legend"><strong>Key:</strong> <strong style="color:var(--ink)">REQUIRED</strong> cards (solid green edge) are courses everyone takes. <strong style="color:var(--gold-dark)">YOUR CHOICE</strong> cards (double gold edge) are ones you pick from a list.</p>
+    <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
     <p class="progress" id="progressText" aria-live="polite"></p>
     <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
 
@@ -103,7 +110,7 @@
         <select id="sendSem"></select>
       </label>
       <button type="button" class="gold" id="sendBtn">Create enrollment request form</button>
-      <span class="notice" id="sendNote">Choices with no course typed in are skipped. You'll pick each class's modality on the form.</span>
+      <span class="notice" id="sendNote" role="status">Choices with no course typed in are skipped. You'll pick each class's modality on the form.</span>
     </div>
 
     <aside class="footnotes" role="complementary" aria-label="Course selection notes">
@@ -157,6 +164,8 @@
   var catalog = {};      // code -> course
   var termNotes = {};
   var dragId = null;
+  var openInfo = {};      // card ids whose Details panel is open
+  var pendingAnnounce = '';
   /* Humanities subcategories (Passport Block II). Footnote 1: the two Humanities courses must come from different ones. */
   var HUM_SUB = {};
   ['ART 100','ART 101','ART 102','CST 130','CST 151','MUS 121','MUS 221','MUS 222','MUS 226'].forEach(function (k) { HUM_SUB[k] = 'Art'; });
@@ -252,6 +261,9 @@
 
   function render() {
     var grid = document.getElementById('grid');
+    // remember which control had keyboard focus so it can be restored after the rebuild
+    var fk = null, ae = document.activeElement;
+    if (ae && ae.closest && ae.dataset && ae.dataset.ctl) { var cd0 = ae.closest('.card'); if (cd0) fk = { id: cd0.dataset.id, ctl: ae.dataset.ctl }; }
     grid.innerHTML = '';
     var allWarn = [], total = 0, done = 0;
     for (var i = 0; i < 4; i++) {
@@ -277,6 +289,7 @@
           card.sem = i;
           var idx = before ? state.cards.map(function (c) { return c.id; }).indexOf(before) : state.cards.length;
           state.cards.splice(idx, 0, card);
+          pendingAnnounce = (courseCode(card) || card.cat) + ' moved to ' + NAMES[i] + ' semester, ' + semLabel(i) + '.';
           dragId = null; save(); render();
         });
 
@@ -290,6 +303,7 @@
           card.addEventListener('dragend', function () { card.classList.remove('dragging'); });
 
           var row = el('div', 'row');
+          card.appendChild(el('div', 'tag', c.kind === 'fixed' ? 'Required course' : 'Your choice'));
           row.appendChild(el('span', null, c.kind === 'fixed' ? c.code : c.cat));
           row.appendChild(el('span', null, c.cr + ' cr'));
           card.appendChild(row);
@@ -306,7 +320,7 @@
             var used = {};
             state.cards.forEach(function (o) { if (o !== c) { var k = courseCode(o); if (k) used[k] = true; } });
             opts = opts.filter(function (r) { return !used[r.code]; });
-            var h = '<option value="">' + (gen.length ? 'Choose a course… (' + opts.length + ' options' + (blocked ? ', not ' + blocked : '') + ')' : (genError ? 'Course list unavailable (open this page from the college website)' : 'Loading courses…')) + '</option>';
+            var h = '<option value="">' + (gen.length ? 'Choose a course (' + opts.length + (blocked ? ', not ' + blocked : '') + ')' : (genError ? 'Course list unavailable (open this page from the college website)' : 'Loading courses…')) + '</option>';
             var cur = norm(c.code), listed = false;
             function oneOpt(r) { if (r.code === cur) listed = true; return '<option value="' + r.code + '"' + (r.code === cur ? ' selected' : '') + '>' + r.code + ' – ' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }
             if (c.rule === 'U-hum') {
@@ -318,44 +332,51 @@
             } else opts.forEach(function (r) { h += oneOpt(r); });
             if (cur && !listed) h += '<option value="' + cur + '" selected>' + cur + ' (not on list)</option>';
             sel.innerHTML = h;
-            sel.className = 'choice';
+            sel.className = 'choice'; sel.dataset.ctl = 'choice';
             sel.addEventListener('change', function () { c.code = sel.value; save(); render(); });
             card.appendChild(sel);
             if (info) card.appendChild(el('div', 'sub', info.title));
           }
 
           var tools = el('div', 'tools');
-          var lab = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = c.done;
+          var lab = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = c.done; cb.dataset.ctl = 'done';
           cb.addEventListener('change', function () { c.done = cb.checked; save(); render(); });
           lab.appendChild(cb); lab.appendChild(document.createTextNode(' Completed'));
           tools.appendChild(lab);
           if (info) {
-            var ib = el('button', null, 'Details'); ib.type = 'button'; ib.setAttribute('aria-expanded', 'false');
-            ib.addEventListener('click', function () {
-              var ex = card.querySelector('.info');
-              if (ex) { ex.remove(); ib.setAttribute('aria-expanded', 'false'); return; }
+            var ib = el('button', null, 'Details'); ib.type = 'button'; ib.dataset.ctl = 'details'; ib.setAttribute('aria-expanded', openInfo[c.id] ? 'true' : 'false'); ib.setAttribute('aria-label', 'Details for ' + code);
+            var buildInfo = function () {
               var d = el('div', 'info');
               d.appendChild(el('div', null, info.title + ' · ' + (info.credits || '')));
               d.appendChild(el('div', null, info.description || ''));
               if (info.prerequisites) d.appendChild(el('div', null, 'Prerequisite: ' + info.prerequisites));
               if (info.corequisites) d.appendChild(el('div', null, 'Corequisite: ' + info.corequisites));
-              card.appendChild(d); ib.setAttribute('aria-expanded', 'true');
+              return d;
+            };
+            ib.addEventListener('click', function () {
+              var ex = card.querySelector('.info');
+              if (ex) { ex.remove(); ib.setAttribute('aria-expanded', 'false'); delete openInfo[c.id]; return; }
+              card.appendChild(buildInfo()); ib.setAttribute('aria-expanded', 'true'); openInfo[c.id] = true;
             });
+            c._buildInfo = buildInfo;
             tools.appendChild(ib);
           }
           card.appendChild(tools);
 
           var mv = el('select'); mv.setAttribute('aria-label', 'Move ' + (code || c.cat) + ' to another semester');
+          mv.dataset.ctl = 'move';
           mv.innerHTML = '<option value="">Move to…</option>' + [0, 1, 2, 3].filter(function (n) { return n !== i; })
             .map(function (n) { return '<option value="' + n + '">' + NAMES[n] + ' (' + semLabel(n) + ')</option>'; }).join('');
           mv.addEventListener('change', function () {
             if (mv.value === '') return;
-            c.sem = +mv.value; state.cards.splice(state.cards.indexOf(c), 1); state.cards.push(c); save(); render();
+            var to = +mv.value; c.sem = to; state.cards.splice(state.cards.indexOf(c), 1); state.cards.push(c);
+            pendingAnnounce = (code || c.cat) + ' moved to ' + NAMES[to] + ' semester, ' + semLabel(to) + '.'; save(); render();
           });
           card.appendChild(mv);
 
+          if (openInfo[c.id] && info && !card.querySelector('.info')) card.appendChild(c._buildInfo());
           warningsFor(c).forEach(function (w) {
-            card.appendChild(el('div', 'warn' + (w.bad ? ' bad' : ''), w.t));
+            card.appendChild(el('div', 'warn' + (w.bad ? ' bad' : ''), (w.bad ? 'Problem: ' : 'Check: ') + w.t));
             allWarn.push(w.t);
           });
           zone.appendChild(card);
@@ -372,10 +393,15 @@
     document.getElementById('progressText').textContent =
       'Plan total: ' + total + ' of ' + TARGET + ' program credits · Completed: ' + done + ' credits';
     document.getElementById('meterFill').style.width = Math.min(100, Math.round(done / TARGET * 100)) + '%';
+    if (fk) {
+      var tgt = grid.querySelector('.card[data-id="' + fk.id + '"] [data-ctl="' + fk.ctl + '"]');
+      if (tgt) tgt.focus();
+    }
+    if (pendingAnnounce) { document.getElementById('announce').textContent = pendingAnnounce; pendingAnnounce = ''; }
     var ws = document.getElementById('warnSummary');
     ws.innerHTML = '';
-    if (total !== TARGET) ws.appendChild(el('div', 'warn bad', 'Your plan has ' + total + ' credits; this program needs ' + TARGET + '.'));
-    if (allWarn.length) ws.appendChild(el('div', 'warn', allWarn.length + ' item(s) to review — see the highlighted messages on your cards.'));
+    if (total !== TARGET) ws.appendChild(el('div', 'warn bad', 'Problem: your plan has ' + total + ' credits; this program needs ' + TARGET + '.'));
+    if (allWarn.length) ws.appendChild(el('div', 'warn', 'Check: ' + allWarn.length + ' item(s) to review — see the highlighted messages on your cards.'));
   }
 
   /* Controls */
@@ -405,8 +431,10 @@
     });
     if (!courses.length) { document.getElementById('sendNote').textContent = 'No courses with a course code in that semester yet. Type the courses you plan to take first.'; return; }
     if (skipped && !confirm(skipped + ' choice(s) have no course typed in and will be left off the form. Continue?')) return;
-    try { localStorage.setItem('advisingPlan', JSON.stringify({ semester: t[0], year: String(t[1]), courses: courses })); } catch (e) {}
-    window.location.href = FORM_URL;
+    var payload = JSON.stringify({ semester: t[0], year: String(t[1]), courses: courses });
+    try { localStorage.setItem('advisingPlan', payload); } catch (e) {}
+    // also pass the plan in the address so it still works when browser storage is blocked
+    window.location.href = FORM_URL + '#plan=' + encodeURIComponent(payload);
   });
 
   /* Catalog data (course titles, prerequisites, Fall/Spring-only notes) */
