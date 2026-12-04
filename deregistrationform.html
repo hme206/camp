@@ -807,13 +807,6 @@
       </div>
     </fieldset>
 
-    <!-- ── Payment Notice ── -->
-    <div class="payment-notice" role="note" aria-label="Payment and enrollment notice">
-      <p><strong>Payment is expected at the time of registration.</strong> Students with unpaid
-      balances will be dropped from registered courses beginning one week after the course start
-      date. Upon review of this registration, an advisor/counselor will contact you via email.</p>
-    </div>
-
     <!-- ── Tuition ── -->
     <fieldset>
       <legend>Tuition</legend>
@@ -824,10 +817,10 @@
         <input type="text" id="estimated-tuition" name="estimated_tuition" readonly tabindex="-1"
                aria-describedby="tuition-disclaimer">
         <p class="tuition-disclaimer" id="tuition-disclaimer">
-          <strong>This is an estimated amount.</strong> It is calculated at
-          <span class="rate-text">$178.65</span> per credit hour for each course not marked UCGS;
-          courses marked UCGS are not charged. Tuition is subject to change as announced by the
-          Virginia Community College System (VCCS).
+          <strong>This is an estimated amount.</strong> Courses marked UCGS are not charged. Other
+          courses are calculated at <span class="rate-text">$178.65</span> per credit hour, except
+          courses with a High School class location, which are calculated at a different rate.
+          Tuition is subject to change as announced by the Virginia Community College System (VCCS).
         </p>
       </div>
 
@@ -942,7 +935,8 @@
   const COURSE_ROWS = 5;
 
   // ── Tuition rate per credit hour — UPDATE EACH SEMESTER ──────────
-  const TUITION_RATE_PER_CREDIT = 178.65;
+  const TUITION_RATE_PER_CREDIT = 178.65;      // standard rate (shown in the disclaimer)
+  const TUITION_RATE_HIGH_SCHOOL = 46;         // rate when Class Location = High School (not shown on the form)
 
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   document.querySelectorAll('.rate-text').forEach(el => {
@@ -960,15 +954,20 @@
   }
 
   // Estimated tuition: credit hours x rate for every row NOT marked UCGS.
-  // Rows marked UCGS are not charged. Works in cents to avoid rounding drift.
+  // Rows marked UCGS are not charged. Rows with Class Location = High School
+  // use the high school rate; all others use the standard rate.
+  // Works in cents to avoid rounding drift.
   function calcTuition() {
     let cents = 0;
     let anyCredits = false;
     for (let i = 1; i <= COURSE_ROWS; i++) {
-      const credits = parseFloat(document.querySelector(`[name="credits_${i}"]`)?.value) || 0;
-      const isUcgs  = document.querySelector(`[name="ucgs_${i}"]`)?.checked;
+      const credits  = parseFloat(document.querySelector(`[name="credits_${i}"]`)?.value) || 0;
+      const isUcgs   = document.querySelector(`[name="ucgs_${i}"]`)?.checked;
+      const location = document.querySelector(`[name="location_${i}"]`)?.value;
       if (credits > 0) anyCredits = true;
-      if (!isUcgs) cents += Math.round(credits * TUITION_RATE_PER_CREDIT * 100);
+      if (isUcgs) continue;
+      const rate = location === 'High School' ? TUITION_RATE_HIGH_SCHOOL : TUITION_RATE_PER_CREDIT;
+      cents += Math.round(credits * rate * 100);
     }
     document.getElementById('estimated-tuition').value =
       anyCredits ? usd.format(cents / 100) : '';
@@ -979,6 +978,7 @@
   for (let i = 1; i <= COURSE_ROWS; i++) {
     document.querySelector(`[name="credits_${i}"]`)?.addEventListener('input', updateTotals);
     document.querySelector(`[name="ucgs_${i}"]`)?.addEventListener('change', updateTotals);
+    document.querySelector(`[name="location_${i}"]`)?.addEventListener('change', updateTotals);
   }
 
   // ── Reset form ────────────────────────────────────────────────────
