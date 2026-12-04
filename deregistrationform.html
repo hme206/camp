@@ -1072,8 +1072,20 @@
   const SUBMIT_URL    = '';
   const SUBMIT_SECRET = 'f002efbafe7db805b6ade40bf7efa29337257dd3a4231a53';
 
-  // Sheet columns: Student ID#, Last Name, First Name, High School, Email,
+  // Sheet columns: Semester, Student ID#, Last Name, First Name, High School, Email,
   // then Course 1 – Course 5, each compiled as "SUBJECT NUMBER - SECTION".
+
+  // Semester column: checked semester(s) + year, e.g. "Fall 2026".
+  // If more than one semester is checked: "Fall 2026, Spring 2026".
+  function semesterLabel() {
+    const year = document.getElementById('year').value.trim();
+    const names = { fall: 'Fall', spring: 'Spring', summer: 'Summer' };
+    return Object.keys(names)
+      .filter(k => document.getElementById('sem-' + k).checked)
+      .map(k => `${names[k]} ${year}`)
+      .join(', ');
+  }
+
   function courseLine(i) {
     const val = n => (document.querySelector(`[name="${n}_${i}"]`)?.value || '').trim();
     const base = [val('subject'), val('cno')].filter(Boolean).join(' ');
@@ -1104,6 +1116,16 @@
     }
 
     // Only the fields that go to the tracking sheet are checked here.
+    if (!['fall', 'spring', 'summer'].some(k => document.getElementById('sem-' + k).checked)) {
+      setSubmitStatus('Please select a semester.', 'error');
+      document.getElementById('sem-fall').focus();
+      return;
+    }
+    if (!/^\d{4}$/.test(document.getElementById('year').value.trim())) {
+      setSubmitStatus('Please enter a 4-digit year, for example 2026.', 'error');
+      document.getElementById('year').focus();
+      return;
+    }
     const required = [
       ['student-id',  'Student ID#'],
       ['last-name',   'Last Name'],
@@ -1134,7 +1156,8 @@
 
     const payload = {
       secret:     SUBMIT_SECRET,
-      studentId:  document.getElementById('student-id').value.trim(),
+      semester:   semesterLabel(),
+      studentId: document.getElementById('student-id').value.trim(),
       lastName:   document.getElementById('last-name').value.trim(),
       firstName:  document.getElementById('first-name').value.trim(),
       highSchool: document.getElementById('high-school').value.trim(),
