@@ -379,6 +379,8 @@
     font-weight: 700;
     margin: 0;
   }
+  .submit-status.is-error { color: #9b1c1c; }
+  .submit-status.is-ok    { color: #14532d; }
 
   /* ── Parent signature: Type / Draw ── */
   .sig-draw-label {
@@ -991,6 +993,7 @@
     document.querySelectorAll('select')
       .forEach(el => { el.selectedIndex = 0; });
     resetSignature();
+    resetSubmitState();
   }
 
   // ── Parent signature (draw only) ──────────────────────────────────
@@ -1064,16 +1067,103 @@
   window.addEventListener('resize', () => { if (!sigHasInk) sizeSigCanvas(); });
 
   // ── Send information to Camp ──────────────────────────────────────
-  // Placeholder: the endpoint and payload are wired up in the final step.
-  const SUBMIT_URL = '';   // Apps Script web app URL goes here later
+  // SUBMIT_URL: the Apps Script web app URL (ends in /exec). Paste it in after deploying.
+  // SUBMIT_SECRET: must match SECRET in the Apps Script exactly.
+  const SUBMIT_URL    = '';
+  const SUBMIT_SECRET = 'f002efbafe7db805b6ade40bf7efa29337257dd3a4231a53';
 
-  function submitToCamp() {
+  // Sheet columns: Student ID#, Last Name, First Name, High School, Email,
+  // then Course 1 – Course 5, each compiled as "SUBJECT NUMBER - SECTION".
+  function courseLine(i) {
+    const val = n => (document.querySelector(`[name="${n}_${i}"]`)?.value || '').trim();
+    const base = [val('subject'), val('cno')].filter(Boolean).join(' ');
+    if (!base) return '';
+    const section = val('section');
+    return section ? `${base} - ${section}` : base;
+  }
+
+  function setSubmitStatus(msg, kind) {
     const status = document.getElementById('submit-status');
+    status.textContent = msg;
+    status.className = 'submit-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function resetSubmitState() {
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = false;
+    btn.textContent = 'Send Information to Camp';
+    setSubmitStatus('');
+  }
+
+  async function submitToCamp() {
+    const btn = document.getElementById('submit-btn');
+
     if (!SUBMIT_URL) {
-      status.textContent = 'Sending is not connected yet.';
+      setSubmitStatus('Sending is not connected yet.', 'error');
       return;
     }
-    // TODO: build payload from the form fields and POST to SUBMIT_URL
+
+    // Only the fields that go to the tracking sheet are checked here.
+    const required = [
+      ['student-id',  'Student ID#'],
+      ['last-name',   'Last Name'],
+      ['first-name',  'First Name'],
+      ['high-school', 'High School'],
+      ['email',       'Email']
+    ];
+    const missing = required.filter(([id]) => !document.getElementById(id).value.trim());
+    if (missing.length) {
+      setSubmitStatus('Please complete: ' + missing.map(m => m[1]).join(', ') + '.', 'error');
+      document.getElementById(missing[0][0]).focus();
+      return;
+    }
+    const email = document.getElementById('email').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setSubmitStatus('Please enter a valid email address.', 'error');
+      document.getElementById('email').focus();
+      return;
+    }
+
+    const courses = [];
+    for (let i = 1; i <= COURSE_ROWS; i++) courses.push(courseLine(i));
+    if (!courses.some(Boolean)) {
+      setSubmitStatus('Please enter at least one course (subject, course number, and section).', 'error');
+      document.querySelector('[name="subject_1"]').focus();
+      return;
+    }
+
+    const payload = {
+      secret:     SUBMIT_SECRET,
+      studentId:  document.getElementById('student-id').value.trim(),
+      lastName:   document.getElementById('last-name').value.trim(),
+      firstName:  document.getElementById('first-name').value.trim(),
+      highSchool: document.getElementById('high-school').value.trim(),
+      email:      email,
+      course1: courses[0], course2: courses[1], course3: courses[2],
+      course4: courses[3], course5: courses[4]
+    };
+
+    btn.disabled = true;
+    setSubmitStatus('Sending…');
+    try {
+      // text/plain keeps this a "simple" request so the browser does not need a CORS preflight
+      const res = await fetch(SUBMIT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result.status !== 'ok') throw new Error(result.message || 'Unexpected response');
+
+      setSubmitStatus('Your information has been sent to Camp. Next, print this form, collect the ' +
+        'required signatures, and submit the signed copy. Registration will not be processed until ' +
+        'the signed form is received.', 'ok');
+      btn.textContent = 'Information Sent';   // stays disabled to prevent duplicate rows
+    } catch (err) {
+      btn.disabled = false;
+      setSubmitStatus('Your information could not be sent. Please check your connection and try ' +
+        'again, or contact dualenrollment@pdc.edu.', 'error');
+    }
   }
 </script>
 <script>
