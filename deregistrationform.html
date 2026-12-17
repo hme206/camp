@@ -64,6 +64,46 @@
     font-size: .95rem;
   }
 
+  /* ── Public / Private school toggle ── */
+  .school-type-toggle {
+    display: inline-flex;
+    margin-top: .35rem;
+    border: 1.5px solid var(--navy);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .school-type-toggle label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    padding: .35rem .9rem;
+    font-family: var(--font-ui);
+    font-size: .95rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--navy);
+    background: #ffffff;
+    cursor: pointer;
+  }
+  .school-type-toggle label + label { border-left: 1.5px solid var(--navy); }
+  .school-type-toggle label:has(input:checked) {
+    background: var(--navy);
+    color: #ffffff;
+  }
+  .school-type-toggle label:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+  .school-type-toggle input[type="radio"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--navy);
+    cursor: pointer;
+    margin: 0;
+  }
+
   /* ── Course selection table ── */
   .course-table-section { margin-bottom: 1rem; }
   .course-table-section table {
@@ -635,6 +675,15 @@
           <label for="high-school">High School <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
           <input type="text" id="high-school" name="high_school" autocomplete="organization"
                  aria-required="true" placeholder="Franklin High School">
+          <div role="group" aria-labelledby="school-type-legend" style="margin-top:.6rem;">
+            <span id="school-type-legend" style="font-family:var(--font-ui);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block;">
+              School Type <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span>
+            </span>
+            <div class="school-type-toggle">
+              <label><input type="radio" name="school_type" value="public" id="school-public" checked> Public</label>
+              <label><input type="radio" name="school_type" value="private" id="school-private"> Private</label>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -826,8 +875,10 @@
         <input type="text" id="estimated-tuition" name="estimated_tuition" readonly tabindex="-1"
                aria-describedby="tuition-disclaimer">
         <p class="tuition-disclaimer" id="tuition-disclaimer">
-          <strong>This is an estimated amount.</strong> Courses marked UCGS are not charged. Other
-          courses are calculated at <span class="rate-text">$178.65</span> per credit hour, except
+          <strong>This is an estimated amount.</strong>
+          <span id="ucgs-note-public">Courses marked UCGS are not charged. Other courses</span>
+          <span id="ucgs-note-private" hidden>Because this is a private school, courses marked UCGS are also charged. All courses</span>
+          are calculated at <span class="rate-text">$178.65</span> per credit hour, except
           courses with a High School class location, which are calculated at a different rate.
           Tuition is subject to change as announced by the Virginia Community College System (VCCS).
         </p>
@@ -962,19 +1013,27 @@
     tf.value = total > 0 ? total : '';
   }
 
-  // Estimated tuition: credit hours x rate for every row NOT marked UCGS.
-  // Rows marked UCGS are not charged. Rows with Class Location = High School
-  // use the high school rate; all others use the standard rate.
-  // Works in cents to avoid rounding drift.
+  // Estimated tuition: credit hours x rate.
+  // PUBLIC school: rows marked UCGS are not charged.
+  // PRIVATE school: UCGS does not exempt a course, so every row is charged.
+  // Rows with Class Location = High School use the high school rate; all
+  // others use the standard rate. Works in cents to avoid rounding drift.
+  function isPrivateSchool() {
+    return document.getElementById('school-private').checked;
+  }
+
   function calcTuition() {
     let cents = 0;
     let anyCredits = false;
+    const isPrivate = isPrivateSchool();
+    document.getElementById('ucgs-note-public').hidden  = isPrivate;
+    document.getElementById('ucgs-note-private').hidden = !isPrivate;
     for (let i = 1; i <= COURSE_ROWS; i++) {
       const credits  = parseFloat(document.querySelector(`[name="credits_${i}"]`)?.value) || 0;
       const isUcgs   = document.querySelector(`[name="ucgs_${i}"]`)?.checked;
       const location = document.querySelector(`[name="location_${i}"]`)?.value;
       if (credits > 0) anyCredits = true;
-      if (isUcgs) continue;
+      if (isUcgs && !isPrivate) continue;
       const rate = location === 'High School' ? TUITION_RATE_HIGH_SCHOOL : TUITION_RATE_PER_CREDIT;
       cents += Math.round(credits * rate * 100);
     }
@@ -989,6 +1048,9 @@
     document.querySelector(`[name="ucgs_${i}"]`)?.addEventListener('change', updateTotals);
     document.querySelector(`[name="location_${i}"]`)?.addEventListener('change', updateTotals);
   }
+  document.querySelectorAll('[name="school_type"]').forEach(el =>
+    el.addEventListener('change', updateTotals)
+  );
 
   // ── Reset form ────────────────────────────────────────────────────
   function resetForm() {
@@ -997,8 +1059,10 @@
       .forEach(el => { el.value = ''; });
     document.querySelectorAll('input[type="radio"], input[type="checkbox"]')
       .forEach(el => { el.checked = false; });
+    document.getElementById('school-public').checked = true;   // default school type
     document.querySelectorAll('select')
       .forEach(el => { el.selectedIndex = 0; });
+    updateTotals();
     resetSignature();
     resetSubmitState();
   }
