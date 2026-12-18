@@ -4,6 +4,38 @@
    Uses the variables defined in styles.css (:root).
    ══════════════════════════════════════════════════════════ */
 
+/* ══════════════════════════════════════════════════════════
+   WCAG 2.1 AA overrides
+   styles.css uses --navy (#33ab2b) for text and white-on-green
+   backgrounds: that is only 3.0:1 against white, below the 4.5:1
+   needed for normal text (1.4.3). The focus color (#ff6b00) is
+   2.86:1 against white, below the 3:1 needed (1.4.11 / 2.4.7).
+   Overriding the variables here fixes every rule that uses them.
+   To fix the whole site, copy these values into styles.css :root.
+   ══════════════════════════════════════════════════════════ */
+:root {
+  --navy:  #1f7a19;   /* 5.45:1 on white, 5.15:1 on --row-alt; white text on it 5.45:1 */
+  --gold:  #8a6a12;   /* 5.06:1 on white */
+  --focus: #b34700;   /* 5.5:1 on white, 5.2:1 on --row-alt */
+}
+
+/* ── Skip link (2.4.1 Bypass Blocks) ── */
+.skip-link {
+  position: absolute;
+  left: .5rem;
+  top: -4rem;
+  z-index: 10;
+  padding: .6rem 1rem;
+  background: var(--white);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  border: 2px solid var(--navy);
+  border-radius: 3px;
+}
+.skip-link:focus { top: .5rem; }
+main:focus { outline: none; }
+
 /* ── Intro ── */
 .tutorial-intro {
   margin-top: 1.5rem;
@@ -46,7 +78,7 @@
   max-width: 100%;
   height: auto;
   background: var(--white);
-  border: 2px solid var(--border);
+  border: 2px solid var(--navy);   /* dark border: image edge is visible (1.4.11) */
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0,0,0,.12);
 }
@@ -71,6 +103,7 @@
   margin-bottom: .25rem;
 }
 .callout-note { border-left-color: var(--navy); }
+.callout ol { margin: .25rem 0 0 1.5rem; }
 .callout-done {
   border-left-color: var(--navy);
   background: var(--light);
