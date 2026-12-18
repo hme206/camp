@@ -1,132 +1,133 @@
-/* ══════════════════════════════════════════════════════════
-   tutorial.css — Paul D. Camp Community College
-   Step-by-step tutorial styles. Load AFTER styles.css.
-   Uses the variables defined in styles.css (:root).
-   ══════════════════════════════════════════════════════════ */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Complete the Digital FERPA Form — Paul D. Camp Community College</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tutorial.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-wrapper">
 
-/* ══════════════════════════════════════════════════════════
-   WCAG 2.1 AA overrides
-   styles.css uses --navy (#33ab2b) for text and white-on-green
-   backgrounds: that is only 3.0:1 against white, below the 4.5:1
-   needed for normal text (1.4.3). The focus color (#ff6b00) is
-   2.86:1 against white, below the 3:1 needed (1.4.11 / 2.4.7).
-   Overriding the variables here fixes every rule that uses them.
-   To fix the whole site, copy these values into styles.css :root.
-   ══════════════════════════════════════════════════════════ */
-:root {
-  --navy:  #1f7a19;   /* 5.45:1 on white, 5.15:1 on --row-alt; white text on it 5.45:1 */
-  --gold:  #8a6a12;   /* 5.06:1 on white */
-  --focus: #b34700;   /* 5.5:1 on white, 5.2:1 on --row-alt */
-}
+    <header>
+      <img src="images/CampLogo.jpg" alt="Paul D. Camp Community College logo">
+      <h1>How to Complete the Digital FERPA Form</h1>
+    </header>
 
-/* ── Skip link (2.4.1 Bypass Blocks) ── */
-.skip-link {
-  position: absolute;
-  left: .5rem;
-  top: -4rem;
-  z-index: 10;
-  padding: .6rem 1rem;
-  background: var(--white);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-weight: 700;
-  border: 2px solid var(--navy);
-  border-radius: 3px;
-}
-.skip-link:focus { top: .5rem; }
-main:focus { outline: none; }
+    <main id="main-content" tabindex="-1">
 
-/* ── Intro ── */
-.tutorial-intro {
-  margin-top: 1.5rem;
-}
-.tutorial-intro ul {
-  margin: .5rem 0 0 1.5rem;
-}
-.tutorial-intro li { margin-bottom: .25rem; }
+      <section class="tutorial-intro">
+        <h2>Before You Begin</h2>
+        <p>This tutorial walks students and parents through completing the FERPA Consent to Release Educational Records form online in PeopleSoft (SIS). The FERPA form lets a student give the college written permission to share education records with someone they choose.</p>
+        <div class="callout callout-note">
+          <span class="callout-title">What you will need</span>
+          <ul>
+            <li>Your VCCS username (everything before <strong>@email.vccs.edu</strong> in your student email address) and your password.</li>
+            <li>The name of each person you want to authorize, and a passcode for each one.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <span class="callout-title">Already know your way around?</span>
+          This link opens the PeopleSoft eForms page directly (you will be asked to sign in first):
+          <a href="https://ps-sis.vccs.edu/psc/s92prod_22/EMPLOYEE/SA/c/PT_FLDASHBOARD.PT_FLDASHBOARD.GBL?DB=VXF_STU_EFORMS_DB&amp;lp=SA.EMPLOYEE.VXF_STU_EFORMS_DB&amp;Page=PT_LANDINGPAGE">Go to the PeopleSoft eForms page</a>.
+        </div>
+      </section>
 
-/* ── Step heading with number badge ── */
-.step h2 {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-}
-.step-number {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: var(--navy);
-  color: var(--white);
-  font-family: var(--font-ui);
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-.step p + p,
-.step p + figure,
-.step figure + p { margin-top: .75rem; }
+      <!-- ── Step 1 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">1</span><span class="sr-only">Step 1: </span>Go to My Camp</h2>
+        <p>Open the Camp Community College website (<a href="https://pdc.edu">pdc.edu</a>). In the upper right corner of the green menu bar, select <span class="ui-label">MY CAMP</span>.</p>
+        <figure>
+          <img src="images/FERPA_1.png" alt="The Camp Community College website menu bar. At the top right, the My Camp button is the last of three buttons, after Donate and Apply Now.">
+          <figcaption>The My Camp button is in the upper right corner of the Camp website.</figcaption>
+        </figure>
+      </section>
 
-/* ── Screenshots ── */
-.step figure {
-  margin: 1rem 0 0;
-}
-.step figure img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  background: var(--white);
-  border: 2px solid var(--navy);   /* dark border: image edge is visible (1.4.11) */
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.12);
-}
-.step figcaption {
-  margin-top: .4rem;
-  font-size: .9rem;
-  color: var(--muted);
-}
+      <!-- ── Step 2 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">2</span><span class="sr-only">Step 2: </span>Sign In with Your VCCS Account</h2>
+        <p>When the sign-in page appears, enter your VCCS username and your password. Your username is everything that comes <strong>before</strong> <strong>@email.vccs.edu</strong> in your student email address.</p>
+      </section>
 
-/* ── Callouts ── */
-.callout {
-  margin: 1rem 0 0;
-  padding: .75rem 1rem;
-  background: var(--white);
-  border-left: 5px solid var(--gold);
-  border-radius: 3px;
-}
-.callout-title {
-  display: block;
-  font-family: var(--font-ui);
-  font-weight: 700;
-  margin-bottom: .25rem;
-}
-.callout-note { border-left-color: var(--navy); }
-.callout ol { margin: .25rem 0 0 1.5rem; }
-.callout-done {
-  border-left-color: var(--navy);
-  background: var(--light);
-}
+      <!-- ── Step 3 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">3</span><span class="sr-only">Step 3: </span>Select the SIS Tile</h2>
+        <p>Once you are signed in to My Camp, find the tile labeled <span class="ui-label">SIS</span> (SIS: Student Information System) under <strong>My Applications</strong> and select it.</p>
+        <div class="callout">
+          <span class="callout-title">Note</span>
+          Your tiles may not look the same as the example below, and they may be in a different order. Look for the blue <strong>SIS</strong> tile.
+        </div>
+        <figure>
+          <img src="images/FERPA_2.png" alt="The My Applications page showing eight tiles: Camp, System Office Intranet, AIS, HCM, SIS, Canvas, Gmail, and Camp Help Desk. The SIS tile, described as SIS: Student Information System, is in the bottom row.">
+          <figcaption>The SIS tile on the My Applications page.</figcaption>
+        </figure>
+      </section>
 
-/* ── Inline emphasis for things students click ── */
-.ui-label {
-  font-weight: 700;
-  background: var(--light);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 0 .3rem;
-  white-space: nowrap;
-}
+      <!-- ── Step 4 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">4</span><span class="sr-only">Step 4: </span>Open Forms from the Resources Tile</h2>
+        <p>On your SIS dashboard, find the <strong>Resources</strong> tile in the lower right. Select the blue <span class="ui-label">Forms</span> button.</p>
+        <figure>
+          <img src="images/FERPA_3.png" alt="The SIS dashboard with eight tiles. The Resources tile is in the bottom right and has three blue buttons: Forms, myVCCS, and Help and FAQs.">
+          <figcaption>The Forms button is on the Resources tile of your SIS dashboard.</figcaption>
+        </figure>
+      </section>
 
-/* ── Links in content (readable, underlined) ── */
-main a:not(.btn) { color: #0b5d06; text-decoration: underline; }
-main a:not(.btn):hover { background: var(--light); }
-.btn { margin-top: .75rem; }
+      <!-- ── Step 5 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">5</span><span class="sr-only">Step 5: </span>Select Student Records eForms</h2>
+        <p>On the eForms page, select the <span class="ui-label">Student Records eForms</span> tile.</p>
+        <figure>
+          <img src="images/FERPA_4.png" alt="The eForms page with two tiles side by side: High School eForms and Student Records eForms.">
+          <figcaption>Choose Student Records eForms, not High School eForms.</figcaption>
+        </figure>
+      </section>
 
-/* ── Print ── */
-@media print {
-  .step { break-inside: avoid; }
-  .step-number { background: none !important; color: #000 !important; border: 1px solid #000; }
-  .step figure img { box-shadow: none; }
-}
+      <!-- ── Step 6 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">6</span><span class="sr-only">Step 6: </span>Choose FERPA eForm</h2>
+        <p>In the navigation menu on the left side of the page, select <span class="ui-label">FERPA eForm</span>.</p>
+        <figure>
+          <img src="images/FERPA_5.png" alt="The Student Records Forms page. A left-hand menu lists Landing Page, Academic Renewal eForm, Citizen Document Request eForm, Enrollment Verification eForm, FERPA eForm, and several other forms.">
+          <figcaption>FERPA eForm is in the left-hand menu.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ── Step 7 ── -->
+      <section class="step">
+        <h2><span class="step-number" aria-hidden="true">7</span><span class="sr-only">Step 7: </span>Complete and Submit the Form</h2>
+        <p>The FERPA Consent to Release Educational Records form will open. Read the instructions at the top of the form, complete each field, and select <span class="ui-label">Submit</span>.</p>
+        <figure>
+          <img src="images/FERPA_6.png" alt="The FERPA Consent to Release Educational Records form. It shows the student information section with an Academic Institution drop-down, numbered instructions, and fields for the authorized person's first name, last name, and passcode, with check boxes for Academic Records, Financial Aid, and Student Accounts.">
+          <figcaption>The FERPA eForm. Follow the instructions printed on the form.</figcaption>
+        </figure>
+        <div class="callout callout-note">
+          <span class="callout-title">The instructions on the form say to:</span>
+          <ol>
+            <li>List the first and last name of each person you authorize to receive your records (not yourself). Select the plus (+) to add more rows if needed.</li>
+            <li>Enter a passcode for each authorized person. Each person must provide this passcode to the college, or your records cannot be released to them. You are responsible for keeping the passcode secure.</li>
+            <li>Select the areas of your records you authorize the college to release (select all that apply).</li>
+            <li>Select the blue <strong>Submit</strong> button.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ── Done ── -->
+      <section>
+        <h2>You're Done!</h2>
+        <div class="callout callout-done">
+          Once you submit the form, you have completed the FERPA process. No other steps are needed.
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>Paul D. Camp Community College</p>
+    </footer>
+
+  </div>
+</body>
+</html>
