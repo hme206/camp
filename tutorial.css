@@ -1,0 +1,99 @@
+/* ══════════════════════════════════════════════════════════
+   tutorial.css — Paul D. Camp Community College
+   Step-by-step tutorial styles. Load AFTER styles.css.
+   Uses the variables defined in styles.css (:root).
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Intro ── */
+.tutorial-intro {
+  margin-top: 1.5rem;
+}
+.tutorial-intro ul {
+  margin: .5rem 0 0 1.5rem;
+}
+.tutorial-intro li { margin-bottom: .25rem; }
+
+/* ── Step heading with number badge ── */
+.step h2 {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.step-number {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.step p + p,
+.step p + figure,
+.step figure + p { margin-top: .75rem; }
+
+/* ── Screenshots ── */
+.step figure {
+  margin: 1rem 0 0;
+}
+.step figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.step figcaption {
+  margin-top: .4rem;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+/* ── Callouts ── */
+.callout {
+  margin: 1rem 0 0;
+  padding: .75rem 1rem;
+  background: var(--white);
+  border-left: 5px solid var(--gold);
+  border-radius: 3px;
+}
+.callout-title {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  margin-bottom: .25rem;
+}
+.callout-note { border-left-color: var(--navy); }
+.callout-done {
+  border-left-color: var(--navy);
+  background: var(--light);
+}
+
+/* ── Inline emphasis for things students click ── */
+.ui-label {
+  font-weight: 700;
+  background: var(--light);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 .3rem;
+  white-space: nowrap;
+}
+
+/* ── Links in content (readable, underlined) ── */
+main a:not(.btn) { color: #0b5d06; text-decoration: underline; }
+main a:not(.btn):hover { background: var(--light); }
+.btn { margin-top: .75rem; }
+
+/* ── Print ── */
+@media print {
+  .step { break-inside: avoid; }
+  .step-number { background: none !important; color: #000 !important; border: 1px solid #000; }
+  .step figure img { box-shadow: none; }
+}
